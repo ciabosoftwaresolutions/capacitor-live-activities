@@ -10,7 +10,7 @@ let package = Package(
             targets: ["CiabosoftwaresolutionsCapacitorLiveActivities"])
     ],
     dependencies: [
-        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", branch: "main")
+        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0")
     ],
     targets: [
         .target(
@@ -19,7 +19,10 @@ let package = Package(
                 .product(name: "Capacitor", package: "capacitor-swift-pm"),
                 .product(name: "Cordova", package: "capacitor-swift-pm")
             ],
-            path: "ios/Plugin"
+            path: "ios/Plugin",
+            // Exclude the .m file — SPM does not support mixed ObjC/Swift targets.
+            // CAPBridgedPlugin protocol handles registration without the .m bridge.
+            exclude: ["LiveActivitiesPlugin.m"]
         )
     ]
 )
