@@ -41,8 +41,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
           cache: npm
+          # No registry-url — prevents setup-node from writing an
+          # _authToken placeholder in .npmrc, which would block the
+          # OIDC token exchange that Trusted Publishing relies on.
 
       - name: Configure git
         run: |
@@ -60,5 +62,3 @@ jobs:
 
       - name: Publish to npm
         run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
