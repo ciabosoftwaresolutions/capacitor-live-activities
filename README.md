@@ -698,6 +698,81 @@ Dynamic data for a Live Activity — can be pushed via `update()` at any time.
 
 ---
 
+## FAQ — iOS Xcode setup troubleshooting
+
+### "Missing package product 'CapApp-SPM'"
+
+This happens when Xcode loses its reference to the local `CapApp-SPM` package — most commonly after deleting and recreating the `ios/` folder.
+
+**Fix:**
+1. In Xcode: **File → Add Package Dependencies → Add Local...**
+2. Navigate to `ios/App/CapApp-SPM` and click **Add Package**
+3. When prompted for a target, select **none** — `CapApp-SPM` is managed by Capacitor internally
+4. Xcode will resolve the package and the error disappears
+
+---
+
+### "Unable to find module dependency: 'Capacitor'" in AppDelegate
+
+After fixing the `CapApp-SPM` reference above, the `Capacitor` module still needs to be linked to the app target.
+
+**Fix:**
+- Select your **main app target** → **General** → **Frameworks, Libraries, and Embedded Content** → **+** → search for **CapApp-SPM** → **Add**
+
+---
+
+### Plugin not found / "not implemented on ios"
+
+The plugin's Swift files need to be compiled into the app. Because Capacitor 8 uses SPM and the plugin is installed locally, the simplest fix is to include the source files directly:
+
+1. In Finder, open `node_modules/@ciabosoftwaresolutions/capacitor-live-activities/ios/Plugin/`
+2. Drag `LiveActivitiesPlugin.swift` and `LiveActivityManager.swift` into the Xcode file navigator
+3. In the dialog: ✅ **Copy items if needed**
+4. **Target Membership:**
+   - `LiveActivityManager.swift` → ✅ main app + ✅ `LiveActivityWidget`
+   - `LiveActivitiesPlugin.swift` → ✅ main app only
+
+---
+
+### "Invalid redeclaration of 'LiveActivityWidgetBundle'"
+
+Xcode generates two files when you add a Widget Extension target — `LiveActivityWidgetBundle.swift` and `LiveActivityWidget.swift`. Our template already defines the bundle entry point, so the generated file conflicts.
+
+**Fix:** In Xcode, find `LiveActivityWidgetBundle.swift` in the `LiveActivityWidget` group → right-click → **Delete → Move to Trash**
+
+---
+
+### "Plugin with id 'org.jetbrains.kotlin.android' not found" (Android)
+
+The plugin's `android/build.gradle` needs the Kotlin classpath to be available. Add the following to the plugin's `build.gradle` above the `apply plugin` lines:
+
+```groovy
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25'
+    }
+}
+```
+
+---
+
+### Notifications not appearing on Android
+
+Android 13+ requires `POST_NOTIFICATIONS` to be granted at runtime — declaring it in the manifest is not enough. Call `requestPermissions()` before `start()`:
+
+```typescript
+const { notifications } = await LiveActivities.requestPermissions();
+if (notifications === 'granted') {
+  await LiveActivities.start({ ... });
+}
+```
+
+---
+
 ## Contributing
 
 PRs welcome! Please open an issue first for non-trivial changes.
