@@ -1,11 +1,7 @@
 name: CI
 
 on:
-  push:
-    branches: [master]
-  pull_request:
-
-  # Manually triggered from GitHub → Actions → Publish → Run workflow
+  # Manually triggered from GitHub → Actions → CI → Run workflow
   workflow_dispatch:
     inputs:
       release_type:
