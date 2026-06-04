@@ -392,6 +392,8 @@ The default widget renders **icon · title · subtitle · progress bar** using a
 
 <docgen-index>
 
+* [`checkPermissions()`](#checkpermissions)
+* [`requestPermissions()`](#requestpermissions)
 * [`isSupported()`](#issupported)
 * [`areActivitiesEnabled()`](#areactivitiesenabled)
 * [`start(...)`](#start)
@@ -407,6 +409,37 @@ The default widget renders **icon · title · subtitle · progress bar** using a
 
 <docgen-api>
 <!--Update the source file JSDoc comments and rerun docgen to update the docs below-->
+
+### checkPermissions()
+
+```typescript
+checkPermissions() => any
+```
+
+Check the current notification permission status.
+On iOS always returns `{ notifications: 'granted' }` — Live Activities
+use a separate entitlement, not a runtime permission.
+On Android 13+ returns `'granted'`, `'denied'`, or `'prompt'`.
+
+**Returns:** <code>any</code>
+
+--------------------
+
+
+### requestPermissions()
+
+```typescript
+requestPermissions() => any
+```
+
+Request notification permission (Android 13+ only).
+On iOS and older Android this is a no-op that resolves immediately.
+Call this before `start()` to avoid silent failures on Android 13+.
+
+**Returns:** <code>any</code>
+
+--------------------
+
 
 ### isSupported()
 

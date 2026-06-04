@@ -105,6 +105,21 @@ export interface ActivityStateChangedEvent {
 
 export interface LiveActivitiesPlugin {
   /**
+   * Check the current notification permission status.
+   * On iOS always returns `{ notifications: 'granted' }` — Live Activities
+   * use a separate entitlement, not a runtime permission.
+   * On Android 13+ returns `'granted'`, `'denied'`, or `'prompt'`.
+   */
+  checkPermissions(): Promise<{ notifications: 'granted' | 'denied' | 'prompt' }>;
+
+  /**
+   * Request notification permission (Android 13+ only).
+   * On iOS and older Android this is a no-op that resolves immediately.
+   * Call this before `start()` to avoid silent failures on Android 13+.
+   */
+  requestPermissions(): Promise<{ notifications: 'granted' | 'denied' | 'prompt' }>;
+
+  /**
    * Returns true when the current platform and OS version support Live Activities
    * (iOS 16.2+ with the feature enabled by the user) or Live Updates (Android 16+).
    * On older Android versions this still returns true because the plugin falls back

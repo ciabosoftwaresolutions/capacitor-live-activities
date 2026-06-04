@@ -13,6 +13,14 @@ import type {
 import type { PluginListenerHandle } from '@capacitor/core';
 
 export class LiveActivitiesWeb extends WebPlugin implements LiveActivitiesPlugin {
+  async checkPermissions(): Promise<{ notifications: 'granted' | 'denied' | 'prompt' }> {
+    return { notifications: 'granted' };
+  }
+
+  async requestPermissions(): Promise<{ notifications: 'granted' | 'denied' | 'prompt' }> {
+    return { notifications: 'granted' };
+  }
+
   async isSupported(): Promise<{ supported: boolean }> {
     return { supported: false };
   }

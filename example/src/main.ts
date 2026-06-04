@@ -234,10 +234,21 @@ $('btn-clear-log').addEventListener('click', () => {
 });
 
 // -------------------------------------------------------------------------
-// Auto-check on load
+// Auto-check on load + request Android notification permission
 // -------------------------------------------------------------------------
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  // Android 13+ requires POST_NOTIFICATIONS permission at runtime.
+  // Request it on first load so notifications show immediately.
+  if (platform === 'android') {
+    try {
+      const { notifications } = await LiveActivities.requestPermissions();
+      log(`Notification permission: ${notifications}`, notifications === 'granted' ? 'ok' : 'err');
+    } catch (e: any) {
+      log(`Permission request error: ${e.message}`, 'err');
+    }
+  }
+
   $('btn-check').click();
   refreshList();
 });
