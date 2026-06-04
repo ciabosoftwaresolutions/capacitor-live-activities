@@ -31,8 +31,8 @@ jobs:
     needs: [build-web]
     runs-on: ubuntu-latest
     permissions:
-      contents: write  # needed to push the version commit + tag back to the repo
-      id-token: write  # needed for OIDC Trusted Publishing
+      contents: write  # push version commit + tag back to repo
+      id-token: write  # OIDC token for Trusted Publishing
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,12 +42,6 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-          cache: npm
-
-      # Strip the _authToken placeholder setup-node writes so npm falls
-      # back to the OIDC token exchange used by Trusted Publishing.
-      - name: Remove auth token placeholder
-        run: grep -v "_authToken" ~/.npmrc > /tmp/.npmrc && mv /tmp/.npmrc ~/.npmrc
 
       - name: Configure git
         run: |
@@ -64,4 +58,4 @@ jobs:
         run: git push --follow-tags
 
       - name: Publish to npm
-        run: npm publish --access public --provenance
+        run: npm publish --access public
