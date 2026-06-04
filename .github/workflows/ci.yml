@@ -44,12 +44,6 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: npm
 
-      # setup-node writes _authToken=${NODE_AUTH_TOKEN} into .npmrc.
-      # Deleting it lets npm fall back to the OIDC token exchange
-      # that Trusted Publishing uses — no long-lived token needed.
-      - name: Remove auth token placeholder
-        run: npm config delete //registry.npmjs.org/:_authToken
-
       - name: Configure git
         run: |
           git config user.name  "github-actions[bot]"
@@ -66,3 +60,5 @@ jobs:
 
       - name: Publish to npm
         run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
