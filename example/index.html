@@ -44,7 +44,27 @@
           <input id="in-progress" type="number" min="0" max="1" step="0.05" value="0.4" />
         </label>
         <label>Icon (SF Symbol / drawable)
-          <input id="in-icon" type="text" value="shippingbox.fill" />
+          <select id="in-icon">
+            <option value="shippingbox.fill">📦 shippingbox.fill — Delivery</option>
+            <option value="car.fill">🚗 car.fill — Ride / Transport</option>
+            <option value="fork.knife">🍴 fork.knife — Food order</option>
+            <option value="cart.fill">🛒 cart.fill — Shopping</option>
+            <option value="bicycle">🚲 bicycle — Bike delivery</option>
+            <option value="airplane">✈️ airplane — Flight</option>
+            <option value="timer">⏱ timer — Countdown</option>
+            <option value="sportscourt.fill">🏟 sportscourt.fill — Sports</option>
+            <option value="music.note">🎵 music.note — Media</option>
+            <option value="heart.fill">❤️ heart.fill — Health</option>
+            <option value="bolt.fill">⚡️ bolt.fill — Live / Fast</option>
+            <option value="checkmark.circle.fill">✅ checkmark.circle.fill — Done</option>
+            <option value="xmark.circle.fill">❌ xmark.circle.fill — Cancelled</option>
+            <option value="exclamationmark.triangle.fill">⚠️ exclamationmark.triangle.fill — Alert</option>
+            <option value="location.fill">📍 location.fill — Location</option>
+            <option value="person.fill">👤 person.fill — User</option>
+            <option value="clock.fill">🕐 clock.fill — Time</option>
+            <option value="creditcard.fill">💳 creditcard.fill — Payment</option>
+            <option value="">— none —</option>
+          </select>
         </label>
         <button id="btn-start" class="primary">▶ Start</button>
         <div id="start-result" class="result hidden"></div>
