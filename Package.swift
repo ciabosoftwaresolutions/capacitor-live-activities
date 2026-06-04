@@ -2,19 +2,19 @@
 import PackageDescription
 
 let package = Package(
-    name: "CapacitorLiveActivities",
+    name: "CiabosoftwaresolutionsCapacitorLiveActivities",
     platforms: [.iOS(.v13)],
     products: [
         .library(
-            name: "CapacitorLiveActivities",
-            targets: ["CapacitorLiveActivities"])
+            name: "CiabosoftwaresolutionsCapacitorLiveActivities",
+            targets: ["CiabosoftwaresolutionsCapacitorLiveActivities"])
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0")
     ],
     targets: [
         .target(
-            name: "CapacitorLiveActivities",
+            name: "CiabosoftwaresolutionsCapacitorLiveActivities",
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor-swift-pm")
             ],
