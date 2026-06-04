@@ -44,6 +44,11 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: npm
 
+      # Strip the _authToken placeholder setup-node writes so npm falls
+      # back to the OIDC token exchange used by Trusted Publishing.
+      - name: Remove auth token placeholder
+        run: grep -v "_authToken" ~/.npmrc > /tmp/.npmrc && mv /tmp/.npmrc ~/.npmrc
+
       - name: Configure git
         run: |
           git config user.name  "github-actions[bot]"
@@ -60,5 +65,3 @@ jobs:
 
       - name: Publish to npm
         run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
