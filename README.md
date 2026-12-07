@@ -2,7 +2,7 @@
 
 Capacitor plugin for **iOS Live Activities** (Dynamic Island + Lock Screen) and **Android [Live Updates](https://developer.android.com/develop/ui/compose/notifications/live-update)** (status-bar chip, pinned shade and lock screen card on Android 16+, with a sticky notification fallback on older versions).
 
-> **Upgrading from 0.x?** See the [CHANGELOG](CHANGELOG.md) — 2.0.0 rewrites the Android side on the official Live Updates API.
+> **Upgrading from 0.x?** See the [CHANGELOG](CHANGELOG.md) — 1.0.0 rewrites the Android side on the official Live Updates API.
 
 [![npm version](https://img.shields.io/npm/v/@ciabosoftwaresolutions/capacitor-live-activities)](https://www.npmjs.com/package/@ciabosoftwaresolutions/capacitor-live-activities)
 [![npm downloads](https://img.shields.io/npm/dm/@ciabosoftwaresolutions/capacitor-live-activities)](https://www.npmjs.com/package/@ciabosoftwaresolutions/capacitor-live-activities)
