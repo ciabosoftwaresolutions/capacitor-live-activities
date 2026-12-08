@@ -1242,8 +1242,10 @@ If this plugin helped you ship faster, consider buying us a coffee — it helps 
 
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Support-yellow?logo=buy-me-a-coffee&logoColor=white)](https://buymeacoffee.com/ciabosoftwaresolutions)
 
+Built and maintained by [Ciabo Software Solutions](https://software.ciabo.co/), a studio that builds custom web and mobile apps. See our [other open-source plugins](https://software.ciabo.co/open-source/).
+
 ---
 
 ## License
 
-MIT © [Ciabo Software Solutions](https://github.com/ciabosoftwaresolutions)
+MIT © [Ciabo Software Solutions](https://software.ciabo.co/)

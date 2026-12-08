@@ -20,3 +20,9 @@ which only the owner can merge. Ruleset "Protect master" (default branch): no de
 push — normal pushes still work, so the release workflow can push its "chore: release" commit.
 A rule requiring PRs would block that push (GitHub Actions can't bypass rulesets on personal
 repos). Actions → fork PR workflows: approval required for all external contributors.
+
+## Links to the website
+`package.json` `homepage` is https://software.ciabo.co/open-source/ (npm shows it as Homepage; the
+GitHub link is `repository`), and the README Support/License sections link software.ciabo.co
+(added 2026-12-07 so the site has links from other pages for Google). npm shows the README of
+the latest published version, so these appear on npm with the next release.
