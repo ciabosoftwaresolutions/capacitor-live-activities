@@ -436,7 +436,7 @@ public class LiveActivityManager {
 private extension ActivityState {
     var rawStateString: String {
         switch self {
-        case .active:    return "active"
+        case .active, .stale: return "active"
         case .ended:     return "ended"
         case .dismissed: return "dismissed"
         @unknown default: return "active"
@@ -505,9 +505,10 @@ public enum LiveActivityActionQueue {
 #if canImport(AppIntents) && canImport(ActivityKit)
 /// Runs when a Live Activity button is tapped (iOS 17+).
 ///
-/// This file must be a member of BOTH the app target and the Widget Extension
-/// target: the widget uses the type to build `Button(intent:)`, and because it
-/// is a `LiveActivityIntent` that also exists in the app, the system runs
+/// Add this file to the Widget Extension target only: the widget uses the type
+/// to build `Button(intent:)`. The app gets the same type from the plugin's
+/// package (a second copy in the app target fails the build), and because it is
+/// a `LiveActivityIntent` that also exists in the app, the system runs
 /// `perform()` in the app's process — where the plugin can see the tap.
 @available(iOS 17.0, *)
 public struct LiveActivityActionIntent: LiveActivityIntent {

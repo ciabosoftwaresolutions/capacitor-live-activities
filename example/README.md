@@ -1,6 +1,6 @@
 # Live Activities — Example App
 
-A minimal Capacitor 6 app that exercises every method of the
+A minimal Capacitor 9 app that exercises every method of the
 `@ciabosoftwaresolutions/capacitor-live-activities` plugin.
 
 ---

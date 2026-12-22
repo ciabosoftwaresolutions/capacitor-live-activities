@@ -199,7 +199,7 @@ public class LiveActivitiesPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
 
-        let finalState     = call.getObject("finalState") as? [String: Any]
+        let finalState     = call.getObject("finalState")
         let dismissPolicy  = call.getString("dismissalPolicy")
 
         Task {

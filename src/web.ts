@@ -1,4 +1,5 @@
 import { WebPlugin } from '@capacitor/core';
+import type { PluginListenerHandle } from '@capacitor/core';
 
 import type {
   ActivityInfo,
@@ -10,7 +11,6 @@ import type {
   UpdateOptions,
   UpdateResult,
 } from './definitions';
-import type { PluginListenerHandle } from '@capacitor/core';
 
 export class LiveActivitiesWeb extends WebPlugin implements LiveActivitiesPlugin {
   async isSupported(): Promise<{ supported: boolean }> {
@@ -51,7 +51,6 @@ export class LiveActivitiesWeb extends WebPlugin implements LiveActivitiesPlugin
 
   async addListener(
     _eventName: 'actionPerformed' | 'activityStateChanged' | 'pushTokenUpdated' | 'pushToStartTokenUpdated',
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     _listenerFunc: (event: any) => void,
   ): Promise<PluginListenerHandle> {
     return { remove: async () => {} };

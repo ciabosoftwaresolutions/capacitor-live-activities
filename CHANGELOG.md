@@ -4,6 +4,23 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Needs **Capacitor 9** (`@capacitor/core >=9.0.0`), iOS 16+ and Android
+  `minSdkVersion` 26. On Capacitor 8, stay on 1.1.0.
+- Built with Android Gradle Plugin 9.4.1, Gradle 9.8.2 and compileSdk 37.
+- The podspec is now `CiabosoftwaresolutionsCapacitorLiveActivities`, the name
+  the Capacitor CLI writes in the Podfile.
+
+### Added
+
+- Swift Package Manager support: `npx cap sync` adds the plugin by itself.
+  **If you had added the plugin's Swift files to your app by hand, remove
+  both from the app target**; `LiveActivityManager.swift` now belongs in the
+  Widget Extension target only.
+
 ## [1.1.0] — 2026-10-17
 
 ### Added

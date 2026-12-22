@@ -63,7 +63,7 @@ export interface LiveActivityState {
    * - **Android**: notification action buttons, up to 3 (extra ones are ignored).
    * - **iOS 17+**: rendered by your Widget Extension (the template in this repo
    *   shows them on the Lock Screen and the expanded Dynamic Island). Ignored on
-   *   iOS 16.x. Needs `LiveActivityManager.swift` in both the app and the widget
+   *   iOS 16.x. Needs `LiveActivityManager.swift` in the widget extension
    *   target — see README → Action buttons.
    *
    * Taps made while no JS listener is registered (e.g. the app wasn't running)

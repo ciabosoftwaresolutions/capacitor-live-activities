@@ -17,3 +17,8 @@ android/local.properties
 # Xcode
 *.xcuserstate
 xcuserdata/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved

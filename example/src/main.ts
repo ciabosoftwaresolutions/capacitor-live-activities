@@ -345,7 +345,9 @@ $('btn-start-timer').addEventListener('click', async () => {
           });
           log(`Timer ended — id=${activityId}`, 'ok');
           refreshList();
-        } catch (_) {}
+        } catch {
+          // the activity was already ended or dismissed
+        }
       }, durationMs);
     }
   } catch (e: any) {

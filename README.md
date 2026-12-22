@@ -86,7 +86,7 @@ Tap handlers run in your TypeScript via `actionPerformed`, with or without openi
 
 | Feature | iOS | Android |
 |---|---|---|
-| Compiles from | ✅ iOS 13+ | ✅ API 23+ |
+| Compiles from | ✅ iOS 16+ | ✅ API 26+ |
 | Live Activity / Live Update | ✅ iOS 16.2+ (runtime) | ✅ Android 16+ (API 36) |
 | Graceful fallback on older OS | ✅ `isSupported()` → false | ✅ Sticky notification |
 | Dynamic Island | ✅ iPhone 14 Pro+ | — |
@@ -131,13 +131,20 @@ Your server  ──POST──▶  APNs / FCM  ──▶  Live Activity UI
 
 | Tool | Minimum version |
 |---|---|
-| Capacitor | 8.0 |
-| iOS deployment target | 13.0 (Live Activities activate at runtime on 16.2+) |
-| Android `minSdkVersion` | 23 |
-| Android `compileSdkVersion` | 36+ |
-| `androidx.core` | 1.17.0+ (pulled in by the plugin) |
+| Capacitor | 9.0 |
+| iOS deployment target | 16.0 (Live Activities activate at runtime on 16.2+) |
+| Android `minSdkVersion` | 26 |
+| Android `compileSdkVersion` | 37 |
+| `androidx.core` | 1.19.1+ (pulled in by the plugin) |
 | Java | 21 |
-| Node | 18+ |
+| Node | 24+ |
+
+### Which version for which Capacitor
+
+| Plugin | Capacitor |
+|---|---|
+| next major (after 1.1.0) | 9 |
+| 1.1.0 and older | 8 |
 
 ## Installation
 
@@ -154,16 +161,16 @@ npx cap sync
 
 ---
 
-### Compatibility — iOS 13+ compiles, iOS 16.2+ activates
+### Compatibility — iOS 16+ compiles, iOS 16.2+ activates
 
-The plugin and Widget Extension template both use `#if canImport(ActivityKit)` and `@available(iOS 16.2, *)` guards throughout, so **they compile against any deployment target from iOS 13 upwards**. No code changes are needed in your project.
+The plugin and Widget Extension template both use `#if canImport(ActivityKit)` and `@available(iOS 16.2, *)` guards throughout, so **they compile against any deployment target from iOS 16.0 upwards**. No code changes are needed in your project.
 
 At runtime the behaviour is:
 
 | iOS version | `isSupported()` | `start()` / `update()` / `end()` |
 |---|---|---|
 | iOS 16.2+ | `true` | Works normally |
-| iOS 13 – 16.1 | `false` | Rejects with a clear error message |
+| iOS 16.0 – 16.1 | `false` | Rejects with a clear error message |
 
 Always check `isSupported()` before calling `start()` and branch accordingly in your app logic.
 
@@ -223,10 +230,10 @@ The Live Activity UI (Lock Screen banner + Dynamic Island) runs inside a separat
    ```
    example/ios/App/LiveActivityWidget/LiveActivityWidget.swift
    ```
-6. Add `LiveActivityManager.swift` (from `ios/Plugin/` in this repo) to **both** the main app target **and** the Widget Extension target. This is what lets the extension read the same `LiveActivityAttributes` type that the plugin writes, and what makes [action buttons](#action-buttons) run in your app.
+6. Add `LiveActivityManager.swift` (from `ios/Plugin/` in this repo) to the **Widget Extension target only**. The app already gets it from the plugin's package; adding it there too fails the build (*AppIntent names from dependencies must not conflict*). This is what lets the extension read the same `LiveActivityAttributes` type that the plugin writes, and what makes [action buttons](#action-buttons) run in your app.
    - Select `LiveActivityManager.swift` in the Xcode file navigator.
    - Open the **File Inspector** (right panel).
-   - Under **Target Membership** check both your main app target and `LiveActivityWidget`.
+   - Under **Target Membership** check `LiveActivityWidget` only.
 
 ---
 
@@ -242,9 +249,9 @@ An App Group lets the main app and the widget extension share data across the pr
 
 ---
 
-### Step 6 — Register the plugin (Capacitor 6)
+### Step 6 — Register the plugin
 
-The plugin auto-registers via `@CapacitorPlugin` — no manual Swift code needed. Just run:
+The plugin comes as a Swift package (or a pod) and registers itself — no manual Swift code needed. Just run:
 
 ```bash
 npx cap sync
@@ -284,7 +291,7 @@ The `POST_PROMOTED_NOTIFICATIONS` permission Live Updates need is declared by th
 
 ### 2. compileSdkVersion
 
-Set `compileSdkVersion = 36` (Capacitor 8 default) in your app's `android/variables.gradle`.
+Set `compileSdkVersion = 37` (Capacitor 9 default) in your app's `android/variables.gradle`.
 
 ### 3. Users can turn Live Updates off
 
@@ -440,7 +447,7 @@ A tap never changes the activity by itself — your listener decides, typically 
 | Background tap (`opensApp` unset) | Runs your listener without opening the app | Runs your listener without opening the app |
 | App not running | Tap is queued and delivered on next launch | Tap is queued and delivered on next launch |
 
-**iOS setup.** Buttons are App Intents (`LiveActivityActionIntent`, `LiveActivityOpenAppActionIntent`) defined in `LiveActivityManager.swift`. That file must be in **both** the app target and the Widget Extension target ([iOS setup step 4.6](#step-4--add-a-widget-extension-target)) so the tap runs in your app's process. If you wrote your own widget UI, render the buttons with `Button(intent:)` — see `ActionButtons` in the [example widget](example/ios/App/LiveActivityWidget/LiveActivityWidget.swift):
+**iOS setup.** Buttons are App Intents (`LiveActivityActionIntent`, `LiveActivityOpenAppActionIntent`) defined in `LiveActivityManager.swift`. That file must be in the **Widget Extension target only** ([iOS setup step 4.6](#step-4--add-a-widget-extension-target)); your app has the same actions from the plugin's package, so the tap runs in your app's process. If you wrote your own widget UI, render the buttons with `Button(intent:)` — see `ActionButtons` in the [example widget](example/ios/App/LiveActivityWidget/LiveActivityWidget.swift):
 
 ```swift
 Button(intent: LiveActivityActionIntent(activityId: context.activityID, actionId: action.id)) {
@@ -991,25 +998,25 @@ Keep this small; use `state` for anything that updates.
 
 Dynamic data for a Live Activity — can be pushed via `update()` at any time.
 
-| Prop                    | Type                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`title`**             | <code>string</code>  | Primary headline shown on the Lock Screen / Dynamic Island.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| **`subtitle`**          | <code>string</code>  | Secondary line of text.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| **`progress`**          | <code>number</code>  | Optional progress value between 0.0 and 1.0.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| **`icon`**              | <code>string</code>  | Optional SF Symbol name (iOS) or Android drawable resource name for a status icon. On Android this becomes the notification small icon, which is also what the Live Update status-bar chip shows — use a monochrome drawable. Falls back to the app icon when the name doesn't resolve.                                                                                                                                                                                                                                                      |
-| **`shortCriticalText`** | <code>string</code>  | Android 16+ only — short text shown in the Live Update status-bar chip (e.g. `"Arriving"`, `"5 min"`). Keep it under 7 characters to guarantee it is fully visible; the chip is at most 96dp wide.                                                                                                                                                                                                                                                                                                                                           |
-| **`accentColor`**       | <code>string</code>  | Android only — hex color string (e.g. `"#6750a4"`) used as the notification accent color and the Live Update progress bar color. Kept separate from the iOS colors, which usually target a dark Lock Screen background.                                                                                                                                                                                                                                                                                                                      |
-| **`actions`**           | <code>{}</code>      | Buttons shown on the activity. Each tap fires `actionPerformed`. - **Android**: notification action buttons, up to 3 (extra ones are ignored). - **iOS 17+**: rendered by your Widget Extension (the template in this repo shows them on the Lock Screen and the expanded Dynamic Island). Ignored on iOS 16.x. Needs `LiveActivityManager.swift` in both the app and the widget target — see README → Action buttons. Taps made while no JS listener is registered (e.g. the app wasn't running) are kept and delivered once you subscribe. |
-| **`backgroundColor`**   | <code>string</code>  | iOS only — hex color string for the activity background tint. Applied to the Lock Screen banner and expanded Dynamic Island background. Accepts 6-digit hex with or without `#` prefix, e.g. `"#1a1a2e"` or `"1a1a2e"`. Defaults to a dark semi-transparent fill when omitted.                                                                                                                                                                                                                                                               |
-| **`progressColor`**     | <code>string</code>  | iOS only — hex color string for the progress bar, progress ring and timer bar. Defaults to white when omitted.                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| **`textColor`**         | <code>string</code>  | iOS only — hex color string for title and subtitle text. Defaults to white when omitted.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| **`iconColor`**         | <code>string</code>  | iOS only — hex color string for the SF Symbol icon. Defaults to white when omitted.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| **`keylineTint`**       | <code>string</code>  | iOS only — hex color string for the keyline (the thin colored outline that wraps the **expanded** Dynamic Island). A common way to give the island a branded, "full-length" colored glow. Defaults to no keyline when omitted.                                                                                                                                                                                                                                                                                                               |
-| **`progressBarHeight`** | <code>number</code>  | iOS only — thickness in points of the linear progress bar shown on the Lock Screen and in the expanded Dynamic Island bottom region. Range 2–20. Defaults to the system thickness (~4) when omitted.                                                                                                                                                                                                                                                                                                                                         |
-| **`progressBarRadius`** | <code>number</code>  | iOS only — corner radius in points applied to the linear progress bar when `progressBarHeight` is set. Defaults to half the bar height (pill shape).                                                                                                                                                                                                                                                                                                                                                                                         |
-| **`timerEnd`**          | <code>number</code>  | Unix timestamp (seconds since epoch) when the timer ends. iOS: the widget renders a live countdown and an auto-animating progress bar. Android: the notification and Live Update chip show a live countdown, and the plugin advances the progress bar natively (when `timerStart` is set and `progress` is not) until the app process is killed. Either way no `update()` calls are needed. Example — start a 2m 30s countdown: ```typescript timerEnd: Date.now() / 1000 + 150 ```                                                          |
-| **`timerStart`**        | <code>number</code>  | Unix timestamp when the timer started. Used alongside `timerEnd` to compute the progress ring fill. iOS defaults to `Date.now()` at the moment `start()` is called if omitted; Android shows no progress bar for a timer unless this (or `progress`) is set.                                                                                                                                                                                                                                                                                 |
-| **`timerCountsDown`**   | <code>boolean</code> | Direction of the timer progress bar/ring. - `true` — bar starts **full** and drains right-to-left as time runs out. Default on iOS. - `false` — bar starts **empty** and fills left-to-right as time elapses. Default on Android, matching platform convention. The countdown **text** always shows remaining time regardless of this setting.                                                                                                                                                                                               |
+| Prop                    | Type                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`title`**             | <code>string</code>  | Primary headline shown on the Lock Screen / Dynamic Island.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **`subtitle`**          | <code>string</code>  | Secondary line of text.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **`progress`**          | <code>number</code>  | Optional progress value between 0.0 and 1.0.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **`icon`**              | <code>string</code>  | Optional SF Symbol name (iOS) or Android drawable resource name for a status icon. On Android this becomes the notification small icon, which is also what the Live Update status-bar chip shows — use a monochrome drawable. Falls back to the app icon when the name doesn't resolve.                                                                                                                                                                                                                                               |
+| **`shortCriticalText`** | <code>string</code>  | Android 16+ only — short text shown in the Live Update status-bar chip (e.g. `"Arriving"`, `"5 min"`). Keep it under 7 characters to guarantee it is fully visible; the chip is at most 96dp wide.                                                                                                                                                                                                                                                                                                                                    |
+| **`accentColor`**       | <code>string</code>  | Android only — hex color string (e.g. `"#6750a4"`) used as the notification accent color and the Live Update progress bar color. Kept separate from the iOS colors, which usually target a dark Lock Screen background.                                                                                                                                                                                                                                                                                                               |
+| **`actions`**           | <code>{}</code>      | Buttons shown on the activity. Each tap fires `actionPerformed`. - **Android**: notification action buttons, up to 3 (extra ones are ignored). - **iOS 17+**: rendered by your Widget Extension (the template in this repo shows them on the Lock Screen and the expanded Dynamic Island). Ignored on iOS 16.x. Needs `LiveActivityManager.swift` in the widget extension target — see README → Action buttons. Taps made while no JS listener is registered (e.g. the app wasn't running) are kept and delivered once you subscribe. |
+| **`backgroundColor`**   | <code>string</code>  | iOS only — hex color string for the activity background tint. Applied to the Lock Screen banner and expanded Dynamic Island background. Accepts 6-digit hex with or without `#` prefix, e.g. `"#1a1a2e"` or `"1a1a2e"`. Defaults to a dark semi-transparent fill when omitted.                                                                                                                                                                                                                                                        |
+| **`progressColor`**     | <code>string</code>  | iOS only — hex color string for the progress bar, progress ring and timer bar. Defaults to white when omitted.                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **`textColor`**         | <code>string</code>  | iOS only — hex color string for title and subtitle text. Defaults to white when omitted.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **`iconColor`**         | <code>string</code>  | iOS only — hex color string for the SF Symbol icon. Defaults to white when omitted.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **`keylineTint`**       | <code>string</code>  | iOS only — hex color string for the keyline (the thin colored outline that wraps the **expanded** Dynamic Island). A common way to give the island a branded, "full-length" colored glow. Defaults to no keyline when omitted.                                                                                                                                                                                                                                                                                                        |
+| **`progressBarHeight`** | <code>number</code>  | iOS only — thickness in points of the linear progress bar shown on the Lock Screen and in the expanded Dynamic Island bottom region. Range 2–20. Defaults to the system thickness (~4) when omitted.                                                                                                                                                                                                                                                                                                                                  |
+| **`progressBarRadius`** | <code>number</code>  | iOS only — corner radius in points applied to the linear progress bar when `progressBarHeight` is set. Defaults to half the bar height (pill shape).                                                                                                                                                                                                                                                                                                                                                                                  |
+| **`timerEnd`**          | <code>number</code>  | Unix timestamp (seconds since epoch) when the timer ends. iOS: the widget renders a live countdown and an auto-animating progress bar. Android: the notification and Live Update chip show a live countdown, and the plugin advances the progress bar natively (when `timerStart` is set and `progress` is not) until the app process is killed. Either way no `update()` calls are needed. Example — start a 2m 30s countdown: ```typescript timerEnd: Date.now() / 1000 + 150 ```                                                   |
+| **`timerStart`**        | <code>number</code>  | Unix timestamp when the timer started. Used alongside `timerEnd` to compute the progress ring fill. iOS defaults to `Date.now()` at the moment `start()` is called if omitted; Android shows no progress bar for a timer unless this (or `progress`) is set.                                                                                                                                                                                                                                                                          |
+| **`timerCountsDown`**   | <code>boolean</code> | Direction of the timer progress bar/ring. - `true` — bar starts **full** and drains right-to-left as time runs out. Default on iOS. - `false` — bar starts **empty** and fills left-to-right as time elapses. Default on Android, matching platform convention. The countdown **text** always shows remaining time regardless of this setting.                                                                                                                                                                                        |
 
 
 #### LiveActivityAction
@@ -1142,43 +1149,19 @@ After fixing the `CapApp-SPM` reference above, the `Capacitor` module still need
 
 ---
 
-### `npx cap sync` keeps re-adding the plugin to `CapApp-SPM/Package.swift`
+### "AppIntent names from dependencies must not conflict" after upgrading from 1.x
 
-When you include the plugin's Swift files directly in the Xcode project (recommended for local development), `npx cap sync` will re-add the plugin to `CapApp-SPM/Package.swift` on every run, causing duplicate symbol errors on the next build.
+Up to 1.1.0 the plugin had no Swift package, so its Swift files were added to the Xcode project by hand. Now `npx cap sync` adds the plugin through `CapApp-SPM`. After upgrading:
 
-Run this after every `npx cap sync` to clean it out:
-
-```bash
-cd example && node -e "
-const fs = require('fs');
-const f = 'ios/App/CapApp-SPM/Package.swift';
-let c = fs.readFileSync(f, 'utf8');
-c = c.replace(/,\s*\.package\(name:.*?capacitor-live-activities.*?\)/s, '');
-c = c.replace(/,\s*\.product\(name: \"CiabosoftwaresolutionsCapacitorLiveActivities\".*?\)/s, '');
-fs.writeFileSync(f, c);
-console.log('Cleaned');
-"
-```
-
-Or add it as an npm script in your project's `package.json` so you can run `npm run sync:ios` instead:
-
-```json
-"scripts": {
-  "sync:ios": "npx cap sync ios && node -e \"const fs=require('fs'),f='ios/App/CapApp-SPM/Package.swift';let c=fs.readFileSync(f,'utf8');c=c.replace(/,\\s*\\.package\\(name:.*?capacitor-live-activities.*?\\)/s,'');c=c.replace(/,\\s*\\.product\\(name:\\s*\\\"CiabosoftwaresolutionsCapacitorLiveActivities\\\".*?\\)/s,'');fs.writeFileSync(f,c);console.log('CapApp-SPM cleaned');\""
-}
-```
+1. Remove `LiveActivitiesPlugin.swift` **and** `LiveActivityManager.swift` from your app target. The package provides both.
+2. Keep `LiveActivityManager.swift` in the Widget Extension target ([step 4.6](#step-4--add-a-widget-extension-target)).
+3. Delete any script that removed the plugin from `CapApp-SPM/Package.swift` after `cap sync`.
 
 ---
 
 ### Plugin not found / "not implemented on ios"
 
-The plugin's Swift files need to be compiled into the app directly. Include them from `node_modules/@ciabosoftwaresolutions/capacitor-live-activities/ios/Plugin/`:
-
-1. Drag `LiveActivitiesPlugin.swift` and `LiveActivityManager.swift` into Xcode
-2. ✅ **Copy items if needed**
-3. **Target Membership:**
-   - `LiveActivityManager.swift` → ✅ main app + ✅ `LiveActivityWidget`
-   - `LiveActivitiesPlugin.swift` → ✅ main app only
+Run `npx cap sync ios` and check that `ios/App/CapApp-SPM/Package.swift` lists `CiabosoftwaresolutionsCapacitorLiveActivities`. If it does, use **File → Packages → Reset Package Caches** in Xcode and build again.
 
 ---
 
@@ -1187,24 +1170,6 @@ The plugin's Swift files need to be compiled into the app directly. Include them
 Xcode generates two files when adding a Widget Extension — delete the generated `LiveActivityWidgetBundle.swift`:
 
 Right-click → **Delete → Move to Trash**
-
----
-
-### "Plugin with id 'org.jetbrains.kotlin.android' not found" (Android)
-
-Add the Kotlin classpath to the plugin's `android/build.gradle`:
-
-```groovy
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25'
-    }
-}
-```
 
 ---
 
