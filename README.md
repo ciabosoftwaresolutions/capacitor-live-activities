@@ -143,7 +143,7 @@ Your server  ──POST──▶  APNs / FCM  ──▶  Live Activity UI
 
 | Plugin | Capacitor |
 |---|---|
-| next major (after 1.1.0) | 9 |
+| 2.0.0 and later | 9 |
 | 1.1.0 and older | 8 |
 
 ## Installation

@@ -15,7 +15,7 @@ CHANGELOG has the 0.x → 1.x upgrade notes).
 `npm run verify`, `npm run docgen`.
 
 ## Capacitor 9 (2026-12-21)
-The next release (a **new major**) requires Capacitor 9: iOS 16, Android minSdk 26 / compileSdk 37, AGP 9.4.1
+Since 2.0.0 it requires Capacitor 9: iOS 16, Android minSdk 26 / compileSdk 37, AGP 9.4.1
 (Kotlin built in), Gradle wrapper 9.8.2, JDK 21 (Android Studio's: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`).
 One release can't serve 8 and 9 (`Package.swift` depends on `ionic-team/capacitor`, Capacitor 8's was
 `capacitor-swift-pm`), so apps on 8 stay on 1.1.0. eslint 10 uses `eslint.config.cjs`.

@@ -12,7 +12,8 @@ Workspace-wide and cross-repo tasks: the top-level TODO.md.
 - Done (2026-12-21, staged): upgraded to Capacitor 9 with the official migration tool plus hand fixes; web, lint, iOS and
   Android builds pass; tried in a throwaway Capacitor 9 app (Swift package and CocoaPods; shrunk Android release).
   Added `Package.swift`; podspec renamed to what the CLI expects.
-- Missing: release a **new major** (Actions → CI → `major`); when Forsky moves to it, take
+- Released: **2.0.0** on npm (2026-12-22, by the workflow).
+- Missing: when Forsky moves to it, take
   `LiveActivitiesPlugin.swift` and `LiveActivityManager.swift` out of its app target (keep the latter in the widget target).
   Try the action buttons on a real iPhone, on the Lock Screen too.
 
